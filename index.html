@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>พระนครยังไหว: ยืนหยัดจนสิ้นลม — PHRA NAKHON STILL STANDS — PURE ARCHERY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Cinzel:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-Hei9ea-1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BNJxmRRM.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Clean Minimal Top-Only Thai HUD -->
+      <div id="hud">
+        <!-- Top-Left: Palace Crest + Ornate Gold-Trimmed Green Wall HP Bar -->
+        <div class="hud-top-left">
+          <div class="crest-emblem" title="ความแข็งแกร่งกำแพงพระนคร">
+            <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+              <path
+                d="M32 5 L37 16 L46 18 L43 27 L55 31 L55 56 L9 56 L9 31 L21 27 L18 18 L27 16 Z"
+                fill="#f7f1e0"
+                stroke="#b58326"
+                stroke-width="2.5"
+              />
+              <path d="M27 56 L27 40 Q32 34 37 40 L37 56 Z" fill="#8f291e" />
+              <path d="M32 2 L34 12 L30 12 Z" fill="#ffe178" />
+            </svg>
+          </div>
+          <div class="hud-bars-stack">
+            <div class="ornate-bar-frame">
+              <div class="bar-inner-track">
+                <div id="hud-wall-fill" class="bar-fill wall-green"></div>
+                <span id="hud-wall-hp" class="bar-hp-label">๑๐๐๐</span>
+              </div>
+            </div>
+
+            <div id="hud-mana-bar" class="ornate-bar-frame mana-bar-frame" title="มานาอาคมสายฟ้า (ตีหน้าไม้เพื่อฟื้นฟู)">
+              <div class="bar-inner-track mana-inner-track">
+                <div id="hud-mana-fill" class="bar-fill mana-blue"></div>
+                <span class="mana-bar-icon" aria-hidden="true">⚡</span>
+                <span id="hud-mana-text" class="bar-mana-label">100 / 100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Center: Dark-Gold Wave Badge (ระลอก ๑ / ๑๐) -->
+        <div class="hud-top-center">
+          <div class="wave-plaque">
+            <span id="hud-wave-text">ระลอก ๑ / ๑๐</span>
+          </div>
+        </div>
+
+        <!-- Top-Right: Glowing COMBO xN, Score, Mute & Pause Buttons -->
+        <div class="hud-top-right">
+          <div id="hud-combo-badge" class="combo-badge inactive">
+            <span id="hud-combo-val">COMBO x0</span>
+          </div>
+
+          <div class="score-pill" title="คะแนนรวม">
+            <span class="score-label">คะแนน</span>
+            <span id="hud-score-text" class="score-val">0</span>
+          </div>
+
+          <button id="btn-mute" class="hud-icon-btn" title="ปิดเสียง (Mute)" aria-label="ปิดเสียง">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+
+          <button id="btn-pause" class="hud-icon-btn" title="หยุดพัก (Pause)" aria-label="หยุดพัก">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1.2" />
+              <rect x="14" y="4" width="4" height="16" rx="1.2" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right-Side Vertical Custom Action Dock (Ultimate R, Weapon E, Magic Q) -->
+        <div id="hud-right-dock" class="hud-right-dock" aria-label="ปุ่มสลับอาวุธและท่าไม้ตาย">
+          <button
+            id="btn-ultimate"
+            type="button"
+            class="dock-btn dock-btn-ult"
+            title="อาณาเขตสูญสิ้น (R)"
+            aria-label="อาณาเขตสูญสิ้น (R)"
+          >
+            <img src="./assets/btn_ultimate.webp" alt="อาณาเขตสูญสิ้น" draggable="false" />
+            <span class="ult-hotkey-badge">R</span>
+            <span id="hud-ult-charges" class="ult-charge-badge">3/3</span>
+          </button>
+
+          <button
+            id="btn-weapon"
+            type="button"
+            class="dock-btn dock-btn-mode is-active"
+            title="หน้าไม้เพลิง (E)"
+            aria-label="หน้าไม้เพลิง (E)"
+          >
+            <img src="./assets/btn_weapon.webp" alt="อาวุธ E" draggable="false" />
+          </button>
+
+          <button
+            id="btn-magic"
+            type="button"
+            class="dock-btn dock-btn-mode"
+            title="อาคมสายฟ้า (Q)"
+            aria-label="อาคมสายฟ้า (Q)"
+          >
+            <img src="./assets/btn_magic.webp" alt="อาคม Q" draggable="false" />
+            <span id="hud-magic-lock" class="magic-lock-badge hidden">🔒 0/40</span>
+          </button>
+        </div>
+
+        <!-- Wave Announcement Banner -->
+        <div id="wave-banner" class="wave-banner hidden">
+          <div id="wave-banner-th" class="banner-th"></div>
+          <div id="wave-banner-en" class="banner-en"></div>
+        </div>
+      </div>
+
+      <!-- Title Overlay: Custom Artwork Start Panel -->
+      <div id="title-overlay" class="overlay title-overlay-panel">
+        <div class="start-panel-container">
+          <img
+            src="./assets/start_panel.webp"
+            alt="พระนครยังไหว: ยืนหยัดจนสิ้นลม — PHRA NAKHON STILL STANDS — PURE ARCHERY"
+            class="start-panel-img"
+            draggable="false"
+          />
+          <button
+            id="btn-start"
+            type="button"
+            class="start-panel-hotspot"
+            aria-label="เริ่มศึกเชิงเทิน (Battle Start)"
+            title="เริ่มศึกเชิงเทิน (Battle Start)"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="thai-modal compact">
+          <div class="eyebrow">หยุดพักศึก • PAUSED</div>
+          <h2 class="modal-title">พระนครยังไหว: ยืนหยัดจนสิ้นลม</h2>
+          <div class="modal-sub">PHRA NAKHON STILL STANDS — PURE ARCHERY</div>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn-gold">สู้ศึกต่อ (Resume)</button>
+            <button id="btn-pause-restart" class="btn-navy">เริ่มใหม่ (Restart)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Defeat Overlay -->
+      <div id="result-overlay" class="overlay hidden">
+        <div class="thai-modal">
+          <div id="result-eyebrow" class="eyebrow victory">พระนครยังไหว: ยืนหยัดจนสิ้นลม</div>
+          <h2 id="result-title" class="modal-title">ชัยชนะแห่งเชิงเทินพระนคร!</h2>
+          <div class="modal-sub">PHRA NAKHON STILL STANDS — PURE ARCHERY</div>
+          <p id="result-sub" class="hero-desc"></p>
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="s-label">ระลอก • WAVE</div>
+              <div id="res-wave" class="s-val">๑๐ / ๑๐</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-label">คะแนน • SCORE</div>
+              <div id="res-score" class="s-val">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-label">กำจัดข้าศึก • KILLS</div>
+              <div id="res-kills" class="s-val">๐</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-label">คอมโบสูงสุด (สกัดน้ำ)</div>
+              <div id="res-combo" class="s-val">x0 (0)</div>
+            </div>
+          </div>
+          <button id="btn-result-restart" class="btn-gold">ออกศึกอีกครั้ง (Play Again)</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
